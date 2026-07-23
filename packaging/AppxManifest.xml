@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX manifest for Digital HSS — Microsoft Store submission.
+
+  BEFORE BUILDING:
+  1. Sign in to Partner Center (partner.microsoft.com/en-us/dashboard)
+  2. Open your app → Packages → see "Package identity"
+  3. Replace the two placeholders below with the exact values shown there:
+       STORE_IDENTITY_NAME  → e.g.  HaraiyaSecondarySchool.DigitalHSS
+       STORE_PUBLISHER_CN   → e.g.  CN=12345678-1234-1234-1234-123456789012
+  Then run:  powershell -ExecutionPolicy Bypass -File packaging/build-msix.ps1
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="STORE_IDENTITY_NAME"
+    Publisher="STORE_PUBLISHER_CN"
+    Version="4.17.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Digital HSS</DisplayName>
+    <PublisherDisplayName>Haraiya Secondary School</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application
+      Id="App"
+      Executable="Digital HSS.exe"
+      EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Digital HSS"
+        Description="School management for students and teachers at Haraiya Secondary School"
+        BackgroundColor="#1565C0"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile
+          Wide310x150Logo="Assets\Wide310x150Logo.png"
+          ShortName="Digital HSS" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#1565C0" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Required for converted Win32 / JavaFX desktop app -->
+    <rescap:Capability Name="runFullTrust" />
+    <!-- Internet access for Firebase / Supabase API calls -->
+    <Capability Name="internetClient" />
+  </Capabilities>
+
+</Package>

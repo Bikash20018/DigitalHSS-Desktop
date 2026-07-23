@@ -1,0 +1,123 @@
+plugins {
+    id 'application'
+}
+
+// Digital HSS — native JavaFX desktop port of the Android app (com.bikash.digitalhss).
+// Talks to the same Firebase (Auth/RTDB/Firestore/Storage) and Supabase backends.
+
+group = 'com.bikash.digitalhss.desktop'
+version = '4.17.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+// JavaFX 21 — pulled as plain jars with the platform classifier so we can launch
+// from the classpath (via the non-Application Launcher), no gradle JavaFX plugin
+// and no module-path juggling required.
+def jfxVersion = '21.0.5'
+def jfxPlatform = 'win'   // target platform: Windows x64
+
+ext.jfxModules = ['javafx-base', 'javafx-graphics', 'javafx-controls', 'javafx-fxml', 'javafx-web', 'javafx-media']
+
+dependencies {
+    jfxModules.each { m ->
+        implementation "org.openjfx:${m}:${jfxVersion}:${jfxPlatform}"
+    }
+    // JSON (de)serialization for the REST backends.
+    implementation 'com.google.code.gson:gson:2.11.0'
+    // PDF rendering for the Books / report-card / notes screens.
+    implementation 'org.apache.pdfbox:pdfbox:2.0.31'
+}
+
+application {
+    // Launcher does NOT extend javafx.application.Application, which lets JavaFX
+    // start from the classpath without "JavaFX runtime components are missing".
+    mainClass = 'com.bikash.digitalhss.desktop.Launcher'
+}
+
+run {
+    // Backend secrets come from the parent project's local.properties (git-ignored),
+    // mirroring how the Android app reads Supabase creds.
+    def localProps = new Properties()
+    def lpFile = rootProject.file('../local.properties')
+    if (lpFile.exists()) {
+        lpFile.withInputStream { localProps.load(it) }
+    }
+    if (localProps['SUPABASE_URL']) systemProperty 'SUPABASE_URL', localProps['SUPABASE_URL']
+    if (localProps['SUPABASE_ANON_KEY']) systemProperty 'SUPABASE_ANON_KEY', localProps['SUPABASE_ANON_KEY']
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Make the app jar runnable on its own (java -jar) and usable as jpackage --main-jar.
+jar {
+    manifest {
+        attributes 'Main-Class': 'com.bikash.digitalhss.desktop.Launcher'
+        attributes 'Implementation-Title': 'Digital HSS Desktop'
+        attributes 'Implementation-Version': project.version
+    }
+}
+
+// Collect the app jar + all runtime dependency jars (JavaFX win, gson, pdfbox)
+// into one folder that jpackage consumes as its classpath input.
+tasks.register('collectDeps', Copy) {
+    dependsOn jar
+    from configurations.runtimeClasspath
+    from jar.archiveFile
+    into layout.buildDirectory.dir('app-input')
+}
+
+// Dev tool: render the home shell offscreen to a PNG (visual verification).
+tasks.register('snapshot', JavaExec) {
+    group = 'verification'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.bikash.digitalhss.desktop.devtools.SnapshotMain'
+    systemProperty 'snap.out', project.findProperty('out') ?: 'packaging/shot.png'
+    if (project.hasProperty('page')) systemProperty 'snap.page', project.property('page')
+    if (project.hasProperty('delay')) systemProperty 'snap.delay', project.property('delay')
+    if (project.hasProperty('combo')) systemProperty 'snap.combo', project.property('combo')
+    if (project.hasProperty('login')) systemProperty 'snap.login', project.property('login')
+    if (project.hasProperty('dark')) systemProperty 'snap.dark', project.property('dark')
+    if (project.hasProperty('palette')) systemProperty 'snap.palette', project.property('palette')
+    if (project.hasProperty('w')) systemProperty 'snap.w', project.property('w')
+    if (project.hasProperty('h')) systemProperty 'snap.h', project.property('h')
+    // Supabase creds so data-backed pages populate during the snapshot.
+    def lp = new Properties(); def lpf = rootProject.file('../local.properties')
+    if (lpf.exists()) { lpf.withInputStream { lp.load(it) } }
+    if (lp['SUPABASE_URL']) systemProperty 'SUPABASE_URL', lp['SUPABASE_URL']
+    if (lp['SUPABASE_ANON_KEY']) systemProperty 'SUPABASE_ANON_KEY', lp['SUPABASE_ANON_KEY']
+}
+
+// Package the application as a native Windows EXE desktop application using jpackage.
+tasks.register('jpackage', Exec) {
+    group = 'build'
+    description = 'Build native desktop application image with jpackage'
+    dependsOn collectDeps
+    def launcher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    commandLine = [
+        "${launcher.map { it.metadata.installationPath / 'bin/jpackage.exe' }}",
+        '--type', 'app-image',
+        '--name', 'Digital HSS',
+        '--app-version', project.version,
+        '--vendor', 'Haraiya Secondary School',
+        '--description', 'Digital HSS — school management for students and teachers',
+        '--input', 'build/app-input',
+        '--main-jar', "DigitalHSS-Desktop-${project.version}.jar",
+        '--main-class', 'com.bikash.digitalhss.desktop.Launcher',
+        '--icon', 'packaging/icon.ico',
+        '--dest', 'build/jpackage',
+        '--java-options', '-Dfile.encoding=UTF-8',
+        '--add-modules', 'java.base,java.desktop,jdk.unsupported,java.logging,java.scripting,java.xml,java.naming,java.net.http,java.sql,java.management,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.jsobject,java.datatransfer,java.prefs,java.security.jgss'
+    ]
+}

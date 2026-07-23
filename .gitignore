@@ -1,0 +1,17 @@
+.gradle/
+build/
+release/
+
+# Generated branding artifacts (recreated by build-installer.sh)
+packaging/icon.ico
+packaging/*.bmp
+src/main/resources/icon.png
+# Generated icons (except the source logo)
+packaging/icon.png
+packaging/wizard-*.bmp
+
+# Code signing — NEVER commit private keys or certificates
+packaging/codesign.pfx
+packaging/codesign.cer
+packaging/msix-dev-cert.pfx
+packaging/Azure.CodeSigning.Dlib.dll
