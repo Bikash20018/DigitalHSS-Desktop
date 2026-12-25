@@ -2,11 +2,11 @@
 
 Product: **DigitalHSS** · Product ID: `0ce24d59-1e0b-4744-abeb-9fceb214d686` · Publisher: Bikash Chhetri
 
-## Current status — resubmission 4.16.3 (as of 2026-07-17)
+## Current status — resubmission 4.17.0 (as of 2026-07-17)
 
-Version bumped **4.16.2 → 4.16.3** (must be higher than the previous Store submission).
+Version bumped **4.16.2 → 4.17.0** (must be higher than the previous Store submission).
 
-### What’s new in 4.16.3
+### What’s new in 4.17.0
 
 - Enter Marks: filter classes/subjects by teacher access (same as Android/web)
 - Admin-only tools: Marking, Controller, Feedback Replies, Teacher Access
@@ -36,7 +36,7 @@ After you commit + push `downloads/DigitalHSS-Setup-4.17.0.exe` (or the correspo
 
 | Field | Value |
 |---|---|
-| **Package URL** | `https://bikash20018.github.io/DigitalHSS-Desktop/downloads/DigitalHSS-Setup-4.16.3.exe` |
+| **Package URL** | `https://bikash20018.github.io/DigitalHSS-Desktop/downloads/DigitalHSS-Setup-4.17.0.exe` |
 | **Installer parameters** | `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER` |
 | **Success return code** | `0` |
 
@@ -52,7 +52,7 @@ Microsoft Store / Smart App Control may still reject self-signed EXEs on some de
 
 ### Partner Center checklist
 
-1. Push `downloads/DigitalHSS-4.16.3.msi` (and optional EXE) to GitHub Pages — **never overwrite** an older submitted filename
+1. Push `downloads/DigitalHSS-4.17.0.msi` (and optional EXE) to GitHub Pages — **never overwrite** an older submitted filename
 2. Open submission → Packages → paste Package URL + installer parameters above
 3. Notes for certification: include Product ID and silent command
 4. Submit for certification

@@ -9,6 +9,10 @@ package com.bikash.digitalhss.desktop;
 public final class Config {
     private Config() {}
 
+    // Opt in only after the coordinated Firebase/Supabase backend rollout.
+    public static final boolean SUPABASE_FIREBASE_AUTH =
+            Boolean.parseBoolean(System.getProperty("SUPABASE_FIREBASE_AUTH", "false"));
+
     // --- Main Firebase project (Auth + general RTDB + Storage) ---
     public static final String FIREBASE_API_KEY = "AIzaSyBKxwm1CjBmt08Gv4hdBcU-57zNvR8QUpY";
     public static final String FIREBASE_PROJECT_ID = "school-bb8a1";
@@ -34,7 +38,7 @@ public final class Config {
     public static final String FB_TOKEN_DB_URL = "https://erokanunoruiz2082aaaa-394f5.firebaseio.com";
     public static final String FB_TOKEN_NODE = "facebooktoken";
     public static final String FB_PAGE_ID = "284951388899695";
-    public static final String FB_GRAPH_BASE = "https://graph.facebook.com/v24.0/";
+    public static final String FB_GRAPH_BASE = "https://graph.facebook.com/v26.0/";
 
     // --- Branding ---
     public static final String SCHOOL_NAME = "Haraiya Secondary School";

@@ -19,6 +19,15 @@ public final class Grading {
 
     private Grading() {}
 
+    /** Fixed Class 11/12 Technical credits from the grade-sheet workbook. */
+    public static double technicalCredit(String name, double fallback) {
+        return switch (name == null ? "" : name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "")) {
+            case "nepali", "cnepali", "cnep", "math", "maths", "cmath", "cmaths", "physics", "chemistry" -> 3;
+            case "english", "cenglish", "ceng", "java", "coa", "os", "wmad", "cn", "ct", "sep", "vp" -> 4;
+            default -> fallback;
+        };
+    }
+
     public static double gradePointFromPercent(double p) {
         if (p >= 90) return 4.0;
         if (p >= 80) return 3.6;

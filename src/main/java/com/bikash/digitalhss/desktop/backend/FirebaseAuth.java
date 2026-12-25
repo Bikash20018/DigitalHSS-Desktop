@@ -3,10 +3,13 @@ package com.bikash.digitalhss.desktop.backend;
 import com.bikash.digitalhss.desktop.Config;
 import com.bikash.digitalhss.desktop.net.Http;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Base64;
+import java.util.Objects;
 
 /**
  * Firebase Authentication via the Identity Toolkit REST API — the same
@@ -50,19 +53,57 @@ public final class FirebaseAuth {
      * Returns true and populates the Session on success; returns false silently on any error.
      */
     public static boolean tryRefreshToken(String refreshToken) {
+        Session session = Session.get();
+        String expectedUid = session.localId;
+        boolean wasTeacher = session.isTeacher;
         try {
             String form = "grant_type=refresh_token&refresh_token="
                     + URLEncoder.encode(refreshToken, StandardCharsets.UTF_8);
             JsonObject res = Http.postForm(SECURE_TOKEN + Config.FIREBASE_API_KEY, form).getAsJsonObject();
             Session s = Session.get();
-            s.idToken = str(res, "id_token");
+            String token = str(res, "id_token");
+            String uid = str(res, "user_id");
+            if (token == null || token.isBlank() || uid == null || uid.isBlank()
+                    || !Objects.equals(expectedUid, s.localId)
+                    || (expectedUid != null && !expectedUid.equals(uid))) return false;
+            s.idToken = token;
             s.refreshToken = str(res, "refresh_token");
-            s.localId = str(res, "user_id");
-            s.isTeacher = true;
+            s.localId = uid;
+            s.isTeacher = expectedUid == null || wasTeacher;
             if (s.email == null || s.email.isBlank()) s.email = Session.getSavedEmail();
             return s.idToken != null && !s.idToken.isBlank();
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    /** Called off the UI thread by Supabase; missing/failed sessions never use the anon bearer. */
+    public static synchronized String currentIdToken() {
+        Session session = Session.get();
+        String uid = session.localId;
+        if (uid == null || uid.isBlank() || !session.isLoggedIn()) {
+            throw new IllegalStateException("Sign in again to connect to school records");
+        }
+        if (needsRefresh(session.idToken)) {
+            if (session.refreshToken == null || session.refreshToken.isBlank()
+                    || !tryRefreshToken(session.refreshToken)) {
+                throw new IllegalStateException("Could not refresh your school records session");
+            }
+        }
+        if (!uid.equals(session.localId) || !session.isLoggedIn()) {
+            throw new IllegalStateException("Account changed; reopen school records");
+        }
+        return session.idToken;
+    }
+
+    private static boolean needsRefresh(String token) {
+        try {
+            String payload = new String(Base64.getUrlDecoder().decode(token.split("\\.")[1]),
+                    StandardCharsets.UTF_8);
+            long expiry = JsonParser.parseString(payload).getAsJsonObject().get("exp").getAsLong();
+            return expiry <= System.currentTimeMillis() / 1000 + 60;
+        } catch (RuntimeException e) {
+            return true;
         }
     }
 

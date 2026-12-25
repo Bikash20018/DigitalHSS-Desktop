@@ -52,10 +52,20 @@ run {
     }
     if (localProps['SUPABASE_URL']) systemProperty 'SUPABASE_URL', localProps['SUPABASE_URL']
     if (localProps['SUPABASE_ANON_KEY']) systemProperty 'SUPABASE_ANON_KEY', localProps['SUPABASE_ANON_KEY']
+    if (localProps['SUPABASE_FIREBASE_AUTH']) systemProperty 'SUPABASE_FIREBASE_AUTH', localProps['SUPABASE_FIREBASE_AUTH']
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+tasks.register('checkTechnicalResults', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.bikash.digitalhss.desktop.ui.screens.pages.RecordViewTechnicalCheck'
+    maxHeapSize = '128m'
+    systemProperty 'javafx.cachedir', layout.buildDirectory.dir('technical-checks/javafx-cache').get().asFile.absolutePath
 }
 
 // Make the app jar runnable on its own (java -jar) and usable as jpackage --main-jar.

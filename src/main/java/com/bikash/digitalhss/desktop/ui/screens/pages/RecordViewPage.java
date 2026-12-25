@@ -309,7 +309,9 @@ public class RecordViewPage implements Page {
                 if (!md.passed) pass = false;
                 if (practical) {
                     cr += subj.thCr + subj.prCr;
-                    wGp += md.thGP * subj.thCr + md.prGP * subj.prCr;
+                    wGp += "Technical".equals(s.department)
+                            ? gp(subj.totalFull > 0 ? md.total * 100.0 / subj.totalFull : 0) * (subj.thCr + subj.prCr)
+                            : md.thGP * subj.thCr + md.prGP * subj.prCr;
                 }
             }
             r.total = total;
@@ -639,6 +641,12 @@ public class RecordViewPage implements Page {
         Double prCr = firstNum(o, "PR_CR", "practicalCreditMark", "practicalCreditHour",
                 "internalCreditHour", "internalCreditMark", "practicalCredit");
         if (prCr == null) prCr = isComp ? 2.5 : totCr * 0.25;
+        if ("Technical".equals(dept)) {
+            totCr = com.bikash.digitalhss.desktop.backend.Grading.technicalCredit(name,
+                    com.bikash.digitalhss.desktop.backend.Grading.technicalCredit(key, totCr));
+            thCr = thFull + prFull > 0 ? totCr * thFull / (thFull + prFull) : totCr;
+            prCr = totCr - thCr;
+        }
 
         int nebTh = (int) Math.ceil(thFull * NEB_MIN_PASS_PERCENT);
         Double thPassRaw = firstNum(o, "theoryPassMark");

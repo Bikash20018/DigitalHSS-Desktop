@@ -24,7 +24,11 @@ public final class Supabase {
     private static Map<String, String> headers() {
         Map<String, String> h = new HashMap<>();
         h.put("apikey", Config.SUPABASE_ANON_KEY);
-        h.put("Authorization", "Bearer " + Config.SUPABASE_ANON_KEY);
+        if (Config.SUPABASE_FIREBASE_AUTH && !Config.SUPABASE_URL.startsWith("https://")) {
+            throw new IllegalStateException("Secure Supabase connection required");
+        }
+        h.put("Authorization", "Bearer " + (Config.SUPABASE_FIREBASE_AUTH
+                ? FirebaseAuth.currentIdToken() : Config.SUPABASE_ANON_KEY));
         return h;
     }
 
